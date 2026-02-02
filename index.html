@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Surprise ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- GSAP for animations -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Quicksand',sans-serif;}
+body{
+  height:100vh;
+  background: linear-gradient(135deg,#ffd6e8,#ffeef5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+}
+.card{
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(12px);
+  border-radius:25px;
+  padding:40px 30px;
+  width:90%;
+  max-width:450px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.1);
+  opacity:0;
+}
+h1{font-family:'Playfair Display',serif;color:#b03060;margin-bottom:15px;}
+p{color:#5a2a3a;margin-bottom:25px;line-height:1.6;font-size:18px;min-height:40px;}
+.buttons{display:flex; justify-content:center; gap:20px; flex-wrap: wrap;}
+button{
+  border:none; padding:12px 26px; border-radius:30px; font-size:16px;
+  cursor:pointer; transition: all 0.4s ease;
+}
+#yesBtn{background:#ff5fa2;color:white; box-shadow:0 8px 20px rgba(255,95,162,0.4);}
+#yesBtn:hover{transform: scale(1.1);}
+#noBtn{background:#f8b7cf;color:#7a2e46;}
+#okayBtn{background:#ffd6e8;color:#b03060;}
+.heart{position:absolute;bottom:-20px;font-size:20px;animation:floatUp 8s linear infinite;opacity:0.4;}
+@keyframes floatUp{from{transform:translateY(0);} to{transform:translateY(-110vh);}}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Hey ❤️</h1>
+  <p id="textArea"></p>
+  <div class="buttons" id="buttonsContainer"></div>
+</div>
+
+<!-- Songs -->
+<audio id="song1" loop><source src="assets/song1.mp3" type="audio/mpeg"></audio>
+<audio id="song2"><source src="assets/song2.mp3" type="audio/mpeg"></audio>
+
+<script>
+const card=document.querySelector(".card");
+const textArea=document.getElementById("textArea");
+const buttonsContainer=document.getElementById("buttonsContainer");
+const song1=document.getElementById("song1");
+const song2=document.getElementById("song2");
+
+let musicStarted=false;
+
+// Floating hearts
+function launchHearts(){
+  for(let i=0;i<30;i++){
+    const heart=document.createElement("div");
+    heart.className="heart";
+    heart.textContent="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(16+Math.random()*24)+"px";
+    heart.style.animationDuration=(6+Math.random()*4)+"s";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),10000);
+  }
+}
+setInterval(launchHearts,8000);
+
+// Fade in card
+gsap.to(card,{opacity:1,duration:1});
+
+// Typewriter effect
+function typeWriter(text,callback){
+  textArea.textContent="";
+  let i=0;
+  const interval=setInterval(()=>{
+    textArea.textContent+=text.charAt(i);
+    i++;
+    if(i>=text.length){clearInterval(interval); if(callback) callback();}
+  },50);
+}
+
+// Clear and create buttons
+function setButtons(buttons){
+  buttonsContainer.innerHTML="";
+  buttons.forEach(btn=>{
+    const b=document.createElement("button");
+    b.textContent=btn.text;
+    b.id=btn.id;
+    b.onclick=btn.onClick;
+    buttonsContainer.appendChild(b);
+  });
+}
+
+// Music control
+function fadeInSong(song,target,duration){
+  song.volume=0; song.play();
+  let step=target/(duration*20), vol=0;
+  const interval=setInterval(()=>{
+    vol+=step;
+    if(vol>=target){song.volume=target; clearInterval(interval);}
+    else song.volume=vol;
+  },50);
+}
+function fadeOutSong(song,duration){
+  let step=song.volume/(duration*20);
+  const interval=setInterval(()=>{
+    song.volume-=step;
+    if(song.volume<=0){song.volume=0; song.pause(); clearInterval(interval);}
+  },50);
+}
+
+// --- PHASES ---
+
+function phase0(){
+  typeWriter("I have a question..",()=>{
+    setButtons([{text:"Okay..",id:"okayBtn",onClick:phase1}]);
+    if(!musicStarted){
+      fadeInSong(song1,0.25,2);
+      musicStarted=true;
+    }
+  });
+}
+
+// Phase1: Compliment
+function phase1(){
+  typeWriter("Have I ever told you that you’re ridiculously pretty? 😏",()=>{
+    setButtons([
+      {text:"Yes 💖",id:"yesBtn",onClick:()=>{textArea.textContent="I’d like to repeat it again, princess 😍";setButtons([{text:"Okay..",id:"okayBtn",onClick:phase2}]);}},
+      {text:"No 🙈",id:"noBtn",onClick:()=>{textArea.textContent="Well, you know me, I'm stupid 😅";setButtons([{text:"Okay..",id:"okayBtn",onClick:phase2}]);}}
+    ]);
+  });
+}
+
+// Phase2: Sweet message lead-in
+function phase2(){
+  textArea.textContent="";
+  typeWriter("Anyway, I had something for you… you ready?",()=>{
+    setButtons([
+      {text:"Yes 💖",id:"yesBtn",onClick:phase3},
+      {text:"No 🙈",id:"noBtn",onClick:()=>{textArea.textContent="I can wait for a century ⏳💖";setButtons([{text:"Okay..",id:"okayBtn",onClick:phase3}]);}}
+    ]);
+  });
+}
+
+// Phase3: Valentine question
+function phase3(){
+  textArea.textContent="";
+  fadeOutSong(song1,2);
+  fadeInSong(song2,0.3,2);
+  typeWriter("Will you be my Valentine?",()=>{
+    let valNoCount=0;
+    function valNoClick(){
+      valNoCount++;
+      if(valNoCount===1) textArea.textContent="Are you sure? 😏";
+      else if(valNoCount===2) textArea.textContent="Come on, you know the answer 😅";
+      else textArea.textContent="I know you want to say yes ❤️";
+    }
+    setButtons([
+      {text:"Yes 💖",id:"yesBtn",onClick:finalScene},
+      {text:"No 🙈",id:"noBtn",onClick:valNoClick}
+    ]);
+  });
+}
+
+// Final Celebration
+function finalScene(){
+  setButtons([]);
+  textArea.textContent="";
+  card.innerHTML=`<h1>You make me so happy ❤️</h1><p>Happy Valentine’s! I love you 😍</p>`;
+  launchHearts();
+}
+
+// Start story
+phase0();
+</script>
+
+</body>
+</html>
